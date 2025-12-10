@@ -1,8 +1,8 @@
-📌 Overview
+Overview:
 This script communicates with a USB-connected instrument (likely a power supply or a measuring device) using the PyVISA library. It continuously logs voltage, current, and power readings into a CSV file until interrupted.
 
-🔹 Step-by-Step Explanation
-1️⃣ Import Required Libraries
+A. Step-by-Step Explanation:
+Import Required Libraries
 import numpy as np
 import pandas as pd
 import pyvisa
@@ -16,7 +16,7 @@ import time
 4. datetime: Used for generating a timestamped filename.
 5. time: Used for time tracking and delays.
 
-2️⃣ Define Instrument Resource & Output CSV
+B. Define Instrument Resource & Output CSV:
 RESOURCE = "USB0::0x0483::0x5740::MP7510C38823658::INSTR"
 OUTPUT_CSV = f"sband_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
 print(f"Saving data to: {OUTPUT_CSV}")
@@ -25,7 +25,7 @@ print(f"Saving data to: {OUTPUT_CSV}")
 2. OUTPUT_CSV: A filename that includes the current date and time (e.g., sband_20250215_141530.csv).
 3. print(...): Displays the filename for reference.
 
-3️⃣ Connect to the Instrument
+C. Connect to the Instrument
 rm = pyvisa.ResourceManager()
 device = rm.open_resource(RESOURCE)
 device.read_termination = "\n"  # Ensures proper message termination
@@ -34,19 +34,19 @@ device.read_termination = "\n"  # Ensures proper message termination
 2. rm.open_resource(RESOURCE): Connects to the instrument.
 3. device.read_termination = "\n": Ensures commands sent to the device are properly terminated.
 
-4️⃣ Select Measurement Channel
+D. Select Measurement Channel
 device.write(":INSTrument:SELEct CH1")
 
 1. This command tells the instrument to use Channel 1 (CH1) for measurements.
 
-5️⃣ Query Device Information
+E. Query Device Information
 print("Device ID:", device.query("*IDN?"))
 print("Current Channel:", device.query(":INSTrument:SELEct?"))
 
 1. device.query("*IDN?"): Asks the instrument for its identification (e.g., manufacturer, model).
 2. device.query(":INSTrument:SELEct?"): Confirms which channel is currently selected.
 
-6️⃣ Open a CSV File for Logging
+F. Open a CSV File for Logging
 with open(OUTPUT_CSV, "w", newline='') as file:
     writer = csv.writer(file)
     writer.writerow(["Timestamp", "Channel", "Voltage", "Current", "Power"])
@@ -55,7 +55,7 @@ with open(OUTPUT_CSV, "w", newline='') as file:
 2. csv.writer(file): Creates a CSV writer object.
 3. writer.writerow([...]): Writes the header row.
 
-7️⃣ Start Data Collection
+J. Start Data Collection
 start_time = time.time()
 try:
     while True:
@@ -63,7 +63,7 @@ try:
 1. start_time = time.time(): Records the start time to track elapsed time.
 2. while True: Starts an infinite loop to continuously collect data.
 
-8️⃣ Read Measurements from the Instrument
+H. Read Measurements from the Instrument
 data = device.query(":MEASure:ALL?").strip()
 channel = device.query(":INSTrument:SELEct?").strip()
 
@@ -71,7 +71,7 @@ channel = device.query(":INSTrument:SELEct?").strip()
 2. strip(): Removes any leading/trailing whitespace.
 3. device.query(":INSTrument:SELEct?"): Retrieves the active measurement channel.
 
-9️⃣ Ensure Data is Correctly Formatted
+I. Ensure Data is Correctly Formatted
 values = data.split(",")
 if len(values) == 3:
     vol, cur, power = values
@@ -79,7 +79,7 @@ if len(values) == 3:
 1. data.split(","): Splits the response into a list (e.g., ["5.0", "1.2", "6.0"]).
 2. Validation Check: Ensures exactly 3 values are received (avoiding crashes).
 
-🔟 Write Data to CSV and Print to Console
+J. Write Data to CSV and Print to Console
 elapsed_time = round(time.time() - start_time, 3)
 print(elapsed_time, [vol, cur, power])
 
@@ -89,12 +89,12 @@ writer.writerow([elapsed_time, channel, vol, cur, power])
 2. print(...): Displays readings in the console.
 3. writer.writerow([...]): Saves the measurement in the CSV file.
 
-1️⃣1️⃣ Pause Before Next Reading
+L. Pause Before Next Reading
 time.sleep(0.1)
 
 1. Pauses for 0.1 seconds (100ms) before the next measurement to prevent flooding the device with requests.
 
-1️⃣2️⃣ Handle Keyboard Interrupt (Exit Gracefully)
+M. Handle Keyboard Interrupt (Exit Gracefully)
 except KeyboardInterrupt:
     print("\nInterruption detected. Stopping data logging.")
 
@@ -102,15 +102,15 @@ except KeyboardInterrupt:
 2. Stops the loop.
 3. Prints "Interruption detected. Stopping data logging.".
 
-1️⃣3️⃣ Close Device Connection
+N. Close Device Connection
 device.close()
 rm.close()
 print("Device connection closed.")
 
 1. Closes communication with the instrument to free up system resources.
 
-🔥 Final Summary
-🚀 What This Script Does
+0. Final Summary
+What This Script Does
 Connects to a USB instrument (power meter, oscilloscope, etc.).
 Selects Channel 1 for measurement.
 Retrieves the device ID and confirms the selected channel.
